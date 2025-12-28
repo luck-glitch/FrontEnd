@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #74ebd5, #9face6);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+.weather-container {
+  background: #ffffff;
+  padding: 30px 40px;
+  border-radius: 25px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  width: 380px;
+  transition: transform 0.3s ease;
+}
+
+.weather-container:hover {
+  transform: scale(1.02);
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+input[type="text"] {
+  width: 80%;
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  outline: none;
+  font-size: 16px;
+  transition: 0.3s;
+}
+
+input[type="text"]:focus {
+  border-color: #6a11cb;
+  box-shadow: 0 0 8px rgba(106, 17, 203, 0.3);
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 25px;
+  background-color: #6a11cb;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background-color: #2575fc;
+}
+
+.weather-info {
+  margin-top: 25px;
+  background-color: #f8f8f8;
+  border-radius: 15px;
+  padding: 20px;
+  display: none;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.weather-icon {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 10px;
+}
+
+.weather-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 17px;
+  color: #333;
+}
+
+.weather-row:last-child {
+  border-bottom: none;
+}
+
+.weather-label {
+  font-weight: 600;
+  color: #222;
+}
+
+.error {
+  color: red;
+  margin-top: 10px;
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="weather-container">
+    <h2>🌤 Weather Finder</h2>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <p id="errorMsg" class="error"></p>
+
+    <div class="weather-info" id="weatherInfo">
+      <img id="weatherIcon" class="weather-icon" src="" alt="Weather Icon">
+      <p id="weatherText"></p>
+    </div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const infoBox = document.getElementById("weatherInfo");
+      const text = document.getElementById("weatherText");
+      const error = document.getElementById("errorMsg");
+      const icon = document.getElementById("weatherIcon");
+
+      if (city === "") {
+        error.textContent = "Please enter a city name!";
+        infoBox.style.display = "none";
+        return;
+      }
+
+      error.textContent = "";
+
+      // ✅ Your actual API key
+      const apiKey = "fed2040811501f8435ac0703ed541d71";
+      const url = https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("City not found");
+        }
+
+        const data = await response.json();
+
+        const cityName = data.name;
+        const temp = data.main.temp;
+        const humidity = data.main.humidity;
+        const condition = data.weather[0].description;
+        const iconCode = data.weather[0].icon;
+        const iconUrl = https://openweathermap.org/img/wn/${iconCode}@2x.png;
+
+        // Update UI
+        icon.src = iconUrl;
+        icon.alt = condition;
+        text.innerHTML = `
+          <strong>City:</strong> ${cityName}<br>
+          <strong>Temperature:</strong> ${temp}°C<br>
+          <strong>Humidity:</strong> ${humidity}%<br>
+          <strong>Condition:</strong> ${condition}
+        `;
+
+        infoBox.style.display = "block";
+      } catch (err) {
+        error.textContent = "❌ City not found. Please try again.";
+        infoBox.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>
